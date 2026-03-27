@@ -1,0 +1,141 @@
+@startuml
+title Diagrama de Clases - InventarySoft
+
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+
+package "Sales Service" {
+  class SalesController {
+    +createSale(request: SaleRequest): SaleResponse
+    +getSaleById(id: Long): SaleResponse
+  }
+
+  class SalesService {
+    +processSale(request: SaleRequest): SaleResponse
+    +getSaleById(id: Long): Sale
+    +validateBusinessRules(request: SaleRequest): boolean
+  }
+
+  class SalesRepository {
+    +save(sale: Sale): Sale
+    +findById(id: Long): Sale
+  }
+
+  class Sale {
+    -id: Long
+    -date: DateTime
+    -total: Decimal
+    -status: String
+  }
+
+  class SaleRequest {
+    -userId: Long
+    -items: List<SaleItem>
+  }
+
+  class SaleResponse {
+    -saleId: Long
+    -message: String
+    -status: String
+  }
+
+  class SaleItem {
+    -productId: Long
+    -quantity: int
+    -unitPrice: Decimal
+  }
+}
+
+package "Inventory Service" {
+  class InventoryController {
+    +checkStock(productId: Long, quantity: int): boolean
+    +updateStock(productId: Long, quantity: int): void
+    +getProduct(productId: Long): Product
+  }
+
+  class InventoryService {
+    +validateStock(productId: Long, quantity: int): boolean
+    +decreaseStock(productId: Long, quantity: int): void
+    +getProduct(productId: Long): Product
+  }
+
+  class InventoryRepository {
+    +findProductById(id: Long): Product
+    +updateStock(productId: Long, quantity: int): void
+  }
+
+  class Product {
+    -id: Long
+    -name: String
+    -stock: int
+    -price: Decimal
+  }
+}
+
+package "Auth Service" {
+  class AuthController {
+    +login(request: LoginRequest): AuthResponse
+    +validateToken(token: String): boolean
+  }
+
+  class AuthService {
+    +authenticate(username: String, password: String): AuthResponse
+    +authorize(token: String): boolean
+  }
+
+  class AuthRepository {
+    +findUserByUsername(username: String): User
+    +findRolesByUserId(userId: Long): List<Role>
+  }
+
+  class User {
+    -id: Long
+    -username: String
+    -passwordHash: String
+    -enabled: boolean
+  }
+
+  class Role {
+    -id: Long
+    -name: String
+  }
+
+  class LoginRequest {
+    -username: String
+    -password: String
+  }
+
+  class AuthResponse {
+    -token: String
+    -message: String
+    -role: String
+  }
+}
+
+database "PostgreSQL" as PostgreSQL
+
+SalesController --> SalesService
+SalesService --> SalesRepository
+SalesRepository --> Sale
+SalesService --> SaleRequest
+SalesService --> SaleResponse
+SaleRequest *-- SaleItem
+
+InventoryController --> InventoryService
+InventoryService --> InventoryRepository
+InventoryRepository --> Product
+
+AuthController --> AuthService
+AuthService --> AuthRepository
+AuthRepository --> User
+AuthRepository --> Role
+AuthController --> LoginRequest
+AuthController --> AuthResponse
+
+SalesService ..> InventoryService : validateStock()
+SalesController ..> AuthService : token validation
+
+SalesRepository --> PostgreSQL
+InventoryRepository --> PostgreSQL
+AuthRepository --> PostgreSQL
+@enduml

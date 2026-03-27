@@ -1,0 +1,43 @@
+@startuml
+title Diagrama de Secuencia - Realizar una venta
+
+actor Usuario
+participant Frontend
+participant "API Gateway" as Gateway
+participant "Auth Service" as Auth
+participant "Sales Service" as Sales
+participant "Inventory Service" as Inventory
+database "PostgreSQL" as DB
+
+Usuario -> Frontend : Ingresar credenciales
+Frontend -> Gateway : POST /login
+Gateway -> Auth : POST /auth/login
+Auth -> DB : Consultar usuario y roles
+DB --> Auth : Datos de usuario
+Auth --> Gateway : Token JWT / sesion valida
+Gateway --> Frontend : Login exitoso
+
+Usuario -> Frontend : Confirmar venta
+Frontend -> Gateway : POST /sales\n(token, items)
+Gateway -> Auth : Validar token
+Auth --> Gateway : Token valido
+Gateway -> Sales : Crear venta
+Sales -> Inventory : Validar stock(items)
+Inventory -> DB : Consultar stock
+DB --> Inventory : Stock disponible
+
+alt Stock suficiente
+  Inventory -> DB : Actualizar stock
+  Inventory --> Sales : Stock validado
+  Sales -> DB : Guardar venta
+  DB --> Sales : Venta registrada
+  Sales --> Gateway : Venta exitosa
+  Gateway --> Frontend : 201 Created
+  Frontend --> Usuario : Mostrar comprobante
+else Stock insuficiente
+  Inventory --> Sales : Error de stock
+  Sales --> Gateway : 400 Stock insuficiente
+  Gateway --> Frontend : Error de negocio
+  Frontend --> Usuario : Mostrar alerta
+end
+@enduml
