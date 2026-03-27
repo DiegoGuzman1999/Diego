@@ -1,0 +1,28 @@
+@startuml
+title Diagrama de Casos de Uso - InventarySoft
+left to right direction
+
+actor "Usuario" as user
+actor "Administrador" as admin
+actor "Vendedor" as seller
+
+admin --|> user
+seller --|> user
+
+rectangle "InventarySoft" {
+  usecase "Iniciar sesion" as UC_Login
+  usecase "Gestionar inventario" as UC_Inventory
+  usecase "Realizar venta" as UC_Sale
+  usecase "Validar stock" as UC_Stock
+  usecase "Autenticarse" as UC_Auth
+  usecase "Registrar venta" as UC_Register
+}
+
+user --> UC_Login
+admin --> UC_Inventory
+seller --> UC_Sale
+
+UC_Sale .> UC_Auth : <<include>>
+UC_Sale .> UC_Stock : <<include>>
+UC_Sale .> UC_Register : <<include>>
+@enduml

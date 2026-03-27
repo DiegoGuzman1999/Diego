@@ -1,0 +1,97 @@
+@startuml
+title Diagrama de Paquetes - Bounded Contexts InventarySoft
+
+skinparam packageStyle rectangle
+
+package "Frontend Context" {
+  package "ui" {
+    class LoginView
+    class DashboardView
+    class SalesView
+    class InventoryView
+  }
+
+  package "api-client" {
+    class GatewayClient
+  }
+}
+
+package "Gateway Context" {
+  package "routing" {
+    class ApiGateway
+  }
+}
+
+package "Sales Bounded Context" {
+  package "controller" {
+    class SalesController
+  }
+  package "service" {
+    class SalesService
+  }
+  package "repository" {
+    class SalesRepository
+  }
+  package "domain" {
+    class Sale
+    class SaleItem
+  }
+}
+
+package "Inventory Bounded Context" {
+  package "controller" {
+    class InventoryController
+  }
+  package "service" {
+    class InventoryService
+  }
+  package "repository" {
+    class InventoryRepository
+  }
+  package "domain" {
+    class Product
+  }
+}
+
+package "Auth Bounded Context" {
+  package "controller" {
+    class AuthController
+  }
+  package "service" {
+    class AuthService
+  }
+  package "repository" {
+    class AuthRepository
+  }
+  package "domain" {
+    class User
+    class Role
+  }
+}
+
+database "Shared PostgreSQL" as db
+
+LoginView --> GatewayClient
+DashboardView --> GatewayClient
+SalesView --> GatewayClient
+InventoryView --> GatewayClient
+
+GatewayClient --> ApiGateway
+ApiGateway --> SalesController
+ApiGateway --> InventoryController
+ApiGateway --> AuthController
+
+SalesController --> SalesService
+SalesService --> SalesRepository
+SalesRepository --> db
+
+InventoryController --> InventoryService
+InventoryService --> InventoryRepository
+InventoryRepository --> db
+
+AuthController --> AuthService
+AuthService --> AuthRepository
+AuthRepository --> db
+
+SalesService ..> InventoryService : stock validation
+@enduml

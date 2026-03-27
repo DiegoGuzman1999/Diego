@@ -1,0 +1,40 @@
+@startuml
+title Diagrama de Despliegue - InventarySoft
+
+node "Cliente" as client {
+  artifact "Navegador Web" as browser
+}
+
+node "Frontend Node" as frontend_node {
+  artifact "React App" as react_app
+}
+
+node "API Gateway Node" as gateway_node {
+  artifact "Spring Cloud Gateway" as api_gateway
+}
+
+node "Sales Service Node" as sales_node {
+  artifact "Sales Service" as sales_service
+}
+
+node "Inventory Service Node" as inventory_node {
+  artifact "Inventory Service" as inventory_service
+}
+
+node "Auth Service Node" as auth_node {
+  artifact "Auth Service" as auth_service
+}
+
+database "PostgreSQL Shared DB" as postgres
+
+browser --> react_app : HTTPS
+react_app --> api_gateway : REST/JSON
+api_gateway --> sales_service : REST
+api_gateway --> inventory_service : REST
+api_gateway --> auth_service : REST
+
+sales_service --> inventory_service : REST\nvalidar stock
+sales_service --> postgres : JDBC/SQL
+inventory_service --> postgres : JDBC/SQL
+auth_service --> postgres : JDBC/SQL
+@enduml
